@@ -215,7 +215,7 @@ function landingStructuredData(origins: Origins) {
         featureList: [
           "One memory shared by every AI app you connect",
           "Works with any app or agent that supports MCP, including " + listInWords(APP_NAMES),
-          "Notes kept as a linked network, with every revision saved",
+          "Notes kept as a linked network, with the last two versions of each saved",
           "Skills: instructions you write once for every connected app",
           "Separate workspaces, read-only or read and write access, only you delete for good",
         ],
@@ -384,7 +384,7 @@ export const RULES: [IconName, string, string][] = [
   ["layers", "Separate workspaces", "Each workspace is kept apart. An app only sees the one you chose when you connected it."],
   ["pen", "Read, or read and write", "You decide whether an app can only search and read, or can also save new notes."],
   ["shield", "Only you delete for good", "Apps can move a note to the trash, never delete it. You review the trash and restore or delete forever."],
-  ["history", "Every change kept", "Each edit is saved as a revision, and the activity log shows which app did what."],
+  ["history", "Recent versions kept", "The last two versions of each note are kept, and the activity log shows which app did what."],
   ["unplug", "Disconnect any time", "See what each connected app did, and disconnect any app at any time."],
   ["ban", "Never used to train AI models", "Your notes are used only to run Second Brain for you. They are never sold and never used to train AI models."],
 ];

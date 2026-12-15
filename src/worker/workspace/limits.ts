@@ -19,6 +19,12 @@ export const DEFAULT_LIMITS: Limits = {
   writesPerDay: 2_000,
 };
 
+/**
+ * Earlier versions kept per note (founder, 2026-12-15). Every save stores the whole previous body, so
+ * notes that apps append to all day used to fill the storage limit with hundreds of full copies.
+ */
+export const MAX_REVISIONS = 2;
+
 /** Workspaces one person can own, counting deleted ones until they are erased. */
 export const MAX_WORKSPACES = 10;
 

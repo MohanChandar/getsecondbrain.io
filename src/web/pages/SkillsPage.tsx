@@ -149,7 +149,7 @@ export function SkillsPage({ onChanged }: { onChanged(): void }) {
           </li>
         </ul>
         <p className="muted pg-small">
-          Skills are notes in the Skills folder, so they also appear in your network and keep every revision. Apps you allow to write can add and update skills, and you can review or restore any change. Importing a vault with a Skills
+          Skills are notes in the Skills folder, so they also appear in your network and keep their last two versions. Apps you allow to write can add and update skills, and you can review or restore a recent change. Importing a vault with a Skills
           folder of SKILL.md files adds them all at once.
         </p>
       </section>

@@ -6,7 +6,7 @@ import { assignSlugs, parseSkill, SKILLS_FOLDER } from "../lib/skills";
 import { sourcesKey } from "../sources/crypto";
 import type { Tokens } from "../sources/granolaClient";
 import { connectGranola, disconnectGranola, type SourceStatus, sourceStatuses, syncGranola, type SyncResult } from "../sources/granolaSync";
-import { DEFAULT_LIMITS, type LimitName, type Limits, type Usage } from "./limits";
+import { DEFAULT_LIMITS, type LimitName, type Limits, MAX_REVISIONS, type Usage } from "./limits";
 import { MIGRATIONS } from "./schema";
 import type {
   Actor,
@@ -673,7 +673,7 @@ export class Workspace extends DurableObject<Env> {
       .one().seq;
   }
 
-  /** Replaces a note's body: keeps the old one as a revision, then updates search and links. */
+  /** Replaces a note's body: keeps the old one as a revision (the newest MAX_REVISIONS only), then updates search and links. */
   private writeBody(note: NoteRow, body: string, actor: Actor, at: number): void {
     this.sql.exec(
       "INSERT INTO note_revisions (note, rev, body, actor, at) VALUES (?, ?, ?, ?, ?)",
@@ -683,6 +683,7 @@ export class Workspace extends DurableObject<Env> {
       JSON.stringify(actor),
       at,
     );
+    this.sql.exec("DELETE FROM note_revisions WHERE note = ? AND rev <= ?", note.rowid, note.rev - MAX_REVISIONS);
     this.sql.exec("UPDATE notes SET body = ?, rev = rev + 1 WHERE rowid = ?", body, note.rowid);
     this.sql.exec("UPDATE notes_fts SET body = ? WHERE rowid = ?", body, note.rowid);
     this.indexBody(note.rowid, note.folder, body);

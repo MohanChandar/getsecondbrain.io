@@ -1,3 +1,5 @@
+import { MAX_REVISIONS } from "./limits";
+
 /**
  * Workspace schema, one entry per version. Append only: never edit a released entry.
  *
@@ -97,5 +99,10 @@ export const MIGRATIONS: string[] = [
     rev INTEGER NOT NULL,
     PRIMARY KEY (provider, external_id)
   ) WITHOUT ROWID;
+  `,
+  // Keep only the newest MAX_REVISIONS earlier versions of each note (2026-12-15).
+  `
+  DELETE FROM note_revisions
+  WHERE rev <= (SELECT MAX(r.rev) FROM note_revisions r WHERE r.note = note_revisions.note) - ${MAX_REVISIONS};
   `,
 ];

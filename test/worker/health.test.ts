@@ -21,8 +21,8 @@ it("serves the web app with security headers", async () => {
 it("keeps each workspace object separate", async () => {
   const a = env.WORKSPACE.getByName("workspace-a");
   const b = env.WORKSPACE.getByName("workspace-b");
-  expect(await a.schemaVersion()).toBe(3);
-  expect(await b.schemaVersion()).toBe(3);
+  expect(await a.schemaVersion()).toBe(4);
+  expect(await b.schemaVersion()).toBe(4);
 });
 
 it("asks browsers to use HTTPS on every host", async () => {
