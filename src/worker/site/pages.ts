@@ -11,7 +11,7 @@ import { appLogo } from "../../web/appLogos";
 import { connectGuides } from "../../web/connectGuides";
 
 /** The public source repository. */
-export const SOURCE_URL = "https://github.com/bhushan/getsecondbrain.io";
+export const SOURCE_URL = "https://github.com/MohanChandar/getsecondbrain.io";
 const LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
 
 export const CONTACT = "hello@getsecondbrain.io";

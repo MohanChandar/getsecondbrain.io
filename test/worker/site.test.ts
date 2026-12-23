@@ -74,7 +74,7 @@ describe("public site on the www host", () => {
       const html = await (await exports.default.fetch(`${SITE}${path}`)).text();
       expect(html).not.toMatch(/<script(?![^>]*\bsrc="\/site\.js")(?![^>]*type="application\/ld\+json")/i);
       expect(html).not.toMatch(/\son[a-z]+=/i);
-      expect(html).not.toMatch(/(src|href)="https?:\/\/(?!app\.test|www\.test\/|developers\.google\.com|github\.com\/bhushan\/getsecondbrain\.io")/);
+      expect(html).not.toMatch(/(src|href)="https?:\/\/(?!app\.test|www\.test\/|developers\.google\.com|github\.com\/MohanChandar\/getsecondbrain\.io")/);
       expect(html).not.toContain("data:");
     }
   });
@@ -290,7 +290,7 @@ describe("price", () => {
 });
 
 describe("open source", () => {
-  const REPO = "https://github.com/bhushan/getsecondbrain.io";
+  const REPO = "https://github.com/MohanChandar/getsecondbrain.io";
 
   it("links the source code from the navigation and the footer of every page", async () => {
     for (const path of ["/", "/privacy", "/terms"]) {

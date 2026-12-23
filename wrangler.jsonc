@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "getsecondbrain",
-  "account_id": "1c29669225d2ab41354abd9c518f4822",
+  "account_id": "2d96333337ca141fb57e34b181f62187",
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-11-21",
   // global_fetch_strictly_public: client metadata documents (CIMD) are fetched only from public hosts.
@@ -44,24 +44,24 @@
     "production": {
       "name": "getsecondbrain-production",
       "routes": [
-        { "pattern": "app.getsecondbrain.io", "custom_domain": true },
-        { "pattern": "mcp.getsecondbrain.io", "custom_domain": true },
-        { "pattern": "www.getsecondbrain.io", "custom_domain": true }
+        { "pattern": "app.mohanchandar.com", "custom_domain": true },
+        { "pattern": "mcp.mohanchandar.com", "custom_domain": true },
+        { "pattern": "brain.mohanchandar.com", "custom_domain": true }
       ],
       "vars": {
         "SIGNUP": "invite",
-        "APP_ORIGIN": "https://app.getsecondbrain.io",
-        "MCP_RESOURCE": "https://mcp.getsecondbrain.io/mcp",
-        "SITE_ORIGIN": "https://www.getsecondbrain.io",
+        "APP_ORIGIN": "https://app.mohanchandar.com",
+        "MCP_RESOURCE": "https://mcp.mohanchandar.com/mcp",
+        "SITE_ORIGIN": "https://brain.mohanchandar.com",
         "OPENAI_APPS_CHALLENGE": ""
       },
       "durable_objects": {
         "bindings": [{ "name": "WORKSPACE", "class_name": "Workspace" }]
       },
       "d1_databases": [
-        { "binding": "DB", "database_name": "getsecondbrain-production", "database_id": "825d5f8a-d950-4389-8456-0972dc12ef0d", "migrations_dir": "migrations" }
+        { "binding": "DB", "database_name": "getsecondbrain-production", "database_id": "1c88367d-748a-43f0-9f9a-98e4e1226754", "migrations_dir": "migrations" }
       ],
-      "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "44c4540a488c4cf8a8237ca81cebcdf5" }],
+      "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "7d495be16ab4415f9c14e3cdcd812d1f" }],
       "ratelimits": [{ "name": "REGISTER_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
       "triggers": { "crons": ["17 3 * * *", "41 * * * *"] }
     }
