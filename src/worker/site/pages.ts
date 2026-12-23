@@ -168,7 +168,7 @@ export const faq = (open: boolean): [string, string][] => [
   ["Is Second Brain open source?", `Yes. The full source is on <a href="${SOURCE_URL}">GitHub</a> under the AGPL-3.0 license, so you can read exactly how your notes are handled, report an issue, or run your own copy.`],
   ["Who can read my notes?", "You, and the apps you connect to that workspace. Notes are encrypted at rest and in transit, but not end to end, because Second Brain has to read them to search and to answer your apps. Your notes are never used to train AI models."],
   open
-    ? ["How do I start?", `Sign in with Google. You get your own empty workspace; connect an AI app or import an Obsidian vault. Each workspace has fair-use limits: up to ${DEFAULT_LIMITS.notes.toLocaleString("en-US")} notes and ${DEFAULT_LIMITS.writesPerDay.toLocaleString("en-US")} saves a day. You can delete your account at any time in Settings.`]
+    ? ["How do I start?", `Create a passkey with the setup token. You get your own empty workspace; connect an AI app or import an Obsidian vault. Each workspace has fair-use limits: up to ${DEFAULT_LIMITS.notes.toLocaleString("en-US")} notes and ${DEFAULT_LIMITS.writesPerDay.toLocaleString("en-US")} saves a day. You can delete your account at any time in Settings.`]
     : ["How do I get access?", `Second Brain is in private beta and access is by invitation. Write to <a href="mailto:${CONTACT}">${CONTACT}</a> to ask for a place.`],
 ];
 
@@ -517,7 +517,7 @@ ${sectionHead("FAQ", "Questions", "If yours is not here, write to us.")}
 ${
       origins.open
         ? `<p class="intro">Sign in and try it with your own notes. It takes a minute.</p>
-<div class="actions"><a class="button primary" href="${app}">Sign in with Google</a><a class="button ghost" href="#how">See how it works</a></div>`
+<div class="actions"><a class="button primary" href="${app}">Sign in with a passkey</a><a class="button ghost" href="#how">See how it works</a></div>`
         : `<p class="intro">Second Brain is in private beta, by invitation.</p>
 <div class="actions"><a class="button primary" href="${app}">Open Second Brain</a><a class="button ghost" href="mailto:${CONTACT}">Ask for an invite</a></div>`
     }
@@ -569,7 +569,7 @@ export function privacyPage(origins: Origins): string {
 
 <h2>What we collect</h2>
 <ul>
-<li><strong>Your Google account basics.</strong> When you sign in with Google we receive your name, email address and a Google account identifier. We do not receive your Google password or access to anything else in your Google account.</li>
+<li><strong>Your account basics.</strong> Your email address and the public half of each passkey. The private half never leaves your device or password manager.</li>
 <li><strong>Your content.</strong> The notes you write, import or save through a connected app, their earlier revisions, the links and tags inside them, and the names of your workspaces.</li>
 <li><strong>Connected apps.</strong> Which apps you connected, the workspace and permissions you gave each one, and when.</li>
 <li><strong>Activity.</strong> A log of what you and each connected app did in a workspace, such as creating, editing or searching notes, with the time.</li>
@@ -578,9 +578,6 @@ export function privacyPage(origins: Origins): string {
 
 <h2>How we use it</h2>
 <p>Only to run Second Brain for you: to sign you in, store and show your notes, answer requests from the apps you connected, keep the service secure, and fix problems. We do not sell your data, we do not show ads, and we do not use your notes to train AI models.</p>
-
-<h2>Google user data</h2>
-<p>Second Brain's use and transfer of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. We use your Google name and email only to create your account, sign you in and show who is signed in. We do not transfer it to others except as needed to run the service, and we never use it for advertising.</p>
 
 <h2>Apps you connect</h2>
 <p>When you connect an AI app, the notes that app searches or reads are sent to it, and anything it saves is stored in your workspace. What the app then does with your notes is governed by that app's own privacy policy. You can see each app's activity in Second Brain and disconnect it at any time.</p>
@@ -621,7 +618,7 @@ export function termsPage(origins: Origins): string {
 <p>Each workspace has limits that keep the service fast for everyone: a number of notes, an amount of storage, and saves per day. When a workspace reaches one, saving pauses with a message saying which limit it is; reading, moving notes to the trash and deleting them forever always work. You can own up to ${MAX_WORKSPACES} workspaces.</p>
 
 <h2>Your account</h2>
-<p>You sign in with a Google account and are responsible for what happens under your account, including what the apps you connect do with the permissions you give them.</p>
+<p>You sign in with a passkey and are responsible for what happens under your account, including what the apps you connect do with the permissions you give them.</p>
 
 <h2>Your content</h2>
 <p>Your notes belong to you. You give us permission to store, process and display them only as needed to run the service for you, including sending them to the apps you connect. This permission ends when you delete the content or your account.</p>

@@ -22,7 +22,7 @@
   // Daily job: erase workspaces deleted more than 30 days ago. Hourly job: sync sources (Granola).
   "triggers": { "crons": ["17 3 * * *", "41 * * * *"] },
   // Local development: two loopback hostnames stand in for the app and MCP hosts.
-  // SIGNUP: "open" lets any verified Google account in; anything else allows only ALLOWED_EMAILS.
+  // SIGNUP only changes the public site's wording. Creating a passkey always needs SETUP_TOKEN.
   "vars": {
     "SIGNUP": "invite",
     "APP_ORIGIN": "http://localhost:8787",
@@ -38,7 +38,7 @@
   // App registrations (/oauth/register) per client address; real apps register once.
   "ratelimits": [{ "name": "REGISTER_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   // Secrets, set with `wrangler secret put <NAME> --env production`:
-  //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ALLOWED_EMAILS (comma-separated),
+  //   SETUP_TOKEN (allows creating a passkey: `openssl rand -base64 32`),
   //   SOURCES_KEY (32 random bytes, base64: `openssl rand -base64 32`)
   "env": {
     "production": {
@@ -49,7 +49,7 @@
         { "pattern": "www.getsecondbrain.io", "custom_domain": true }
       ],
       "vars": {
-        "SIGNUP": "open",
+        "SIGNUP": "invite",
         "APP_ORIGIN": "https://app.getsecondbrain.io",
         "MCP_RESOURCE": "https://mcp.getsecondbrain.io/mcp",
         "SITE_ORIGIN": "https://www.getsecondbrain.io",

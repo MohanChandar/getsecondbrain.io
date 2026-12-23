@@ -18,7 +18,7 @@ export const llmsTxt = (site: string, app: string, open: boolean) => `# Second B
 
 > ${SITE_SUMMARY}
 
-${open ? `Anyone can sign in with Google and try it: ${app}/` : `Second Brain is in private beta, by invitation. Write to ${CONTACT} to ask for a place.`}
+${open ? `Anyone can try it: ${app}/` : `Second Brain is in private beta, by invitation. Write to ${CONTACT} to ask for a place.`}
 
 ## How it works
 

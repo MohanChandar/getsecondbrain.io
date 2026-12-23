@@ -84,12 +84,12 @@ describe("public site on the www host", () => {
     expect(css).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
-  it("serves the privacy policy with the Google Limited Use statement", async () => {
+  it("serves the privacy policy", async () => {
     const response = await exports.default.fetch(`${SITE}/privacy`);
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain("Privacy policy");
-    expect(html).toContain("Limited Use");
+    expect(html).toContain("passkey");
   });
 
   it("serves the terms of service", async () => {

@@ -22,6 +22,7 @@ export async function deleteAccount(env: Env, userId: string): Promise<void> {
   const owned = "SELECT id FROM workspaces WHERE owner_id = ?";
   await env.DB.batch([
     env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+    env.DB.prepare("DELETE FROM passkeys WHERE user_id = ?").bind(userId),
     env.DB.prepare(`DELETE FROM source_connections WHERE user_id = ? OR workspace_id IN (${owned})`).bind(userId, userId),
     env.DB.prepare(`DELETE FROM memberships WHERE user_id = ? OR workspace_id IN (${owned})`).bind(userId, userId),
     env.DB.prepare("DELETE FROM workspaces WHERE owner_id = ?").bind(userId),

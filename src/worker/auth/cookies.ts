@@ -12,4 +12,3 @@ export function hostCookie(name: string, value: string, maxAge: number): string 
 }
 
 export const SESSION_COOKIE = "__Host-sb_session";
-export const LOGIN_COOKIE = "__Host-sb_login";

@@ -41,7 +41,7 @@ API, the OAuth server, and the MCP endpoint.
 | Part | Where |
 | --- | --- |
 | Router, security headers | `src/worker/index.ts` |
-| Google sign-in, OAuth server, consent page | `src/worker/auth/` |
+| Passkey sign-in, OAuth server, consent page | `src/worker/auth/` |
 | MCP server and tools | `src/worker/mcp/` |
 | Workspace store: one SQLite Durable Object per workspace (notes, revisions, links, tags, FTS5, audit) | `src/worker/workspace/` |
 | Accounts and memberships (D1) | `src/worker/control/`, `migrations/` |
@@ -65,25 +65,18 @@ pnpm dev         # builds the web app and starts the Worker on port 8787
 Locally the app is at `http://localhost:8787`, the MCP endpoint at `http://127.0.0.1:8787/mcp` and
 the landing site at `http://www.localhost:8787`.
 
-Sign-in needs a Google OAuth web client with the redirect URI
-`http://localhost:8787/auth/google/callback`. Put the local secrets in `.dev.vars` (never commit it):
+Sign-in uses passkeys. To create one, choose "Set up a new passkey" and enter the setup token. Put the local secrets in `.dev.vars` (never commit it):
 
 ```
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-ALLOWED_EMAILS=you@example.com
+SETUP_TOKEN=...   # openssl rand -base64 32
 SOURCES_KEY=...   # openssl rand -base64 32; only needed for Granola
 ```
-
-`SIGNUP` in `wrangler.jsonc` controls who can join: `"open"` lets any verified Google account in;
-any other value allows only `ALLOWED_EMAILS`.
 
 ## Deploy your own
 
 1. Create a D1 database and a KV namespace, then put their ids, your `account_id`, your hostnames
    and your origins in the `production` section of `wrangler.jsonc`.
-2. Set the secrets: `wrangler secret put GOOGLE_CLIENT_ID --env production`, and the same for
-   `GOOGLE_CLIENT_SECRET`, `ALLOWED_EMAILS` and `SOURCES_KEY`.
+2. Set the secrets: `wrangler secret put SETUP_TOKEN --env production`, and `SOURCES_KEY` if you use Granola.
 3. Run `pnpm check` (types, tests, build, deploy dry run), then `pnpm deploy:production`, which
    builds the web app, applies D1 migrations and deploys.
 

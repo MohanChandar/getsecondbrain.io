@@ -546,3 +546,7 @@ button.chip.missing { border-style: dashed; color: var(--muted-foreground); }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+.signin-form { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; }
+.signin-form input[type="email"], .signin-form input[type="password"] { width: 100%; padding: 0.7rem 0.9rem; font: inherit; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; }
+.signin-switch { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; margin-top: 1rem; }

@@ -28,47 +28,15 @@ function randomToken(): string {
 // Typed as a plain string: the generated Env narrows SIGNUP to whatever wrangler.jsonc says today.
 export const signupOpen = (env: { SIGNUP?: string }) => env.SIGNUP === "open";
 
-/**
- * Whether this Google account may sign in. With open sign-up, any verified account may; otherwise
- * only the emails in the ALLOWED_EMAILS secret.
- */
-export function isAllowed(env: { ALLOWED_EMAILS?: string; SIGNUP?: string }, email: string): boolean {
-  if (signupOpen(env)) return true;
-  const allowed = (env.ALLOWED_EMAILS ?? "")
-    .split(/[\s,]+/)
-    .map((entry) => entry.trim().toLowerCase())
-    .filter(Boolean);
-  return allowed.includes(email.trim().toLowerCase());
-}
-
-/**
- * Finds or creates the user for a Google account, matched by Google's stable account id (`sub`).
- * An account with that email and no Google id yet is linked. An email already held by a different
- * Google account returns null: addresses get recycled, so an email match alone never hands it over.
- * A new user gets a first workspace.
- */
-export async function upsertGoogleUser(db: D1Database, profile: { sub: string; email: string; name: string }): Promise<User | null> {
-  // An account with no Google id yet is linked by email; one held by another Google account never is.
-  await db
-    .prepare("UPDATE users SET google_sub = ? WHERE email = ? AND google_sub IS NULL AND NOT EXISTS (SELECT 1 FROM users WHERE google_sub = ?)")
-    .bind(profile.sub, profile.email, profile.sub)
-    .run();
-  const existing = await db.prepare("SELECT id, email, name FROM users WHERE google_sub = ?").bind(profile.sub).first<User>();
-  if (existing) {
-    const taken = await db.prepare("SELECT 1 FROM users WHERE email = ? AND id != ?").bind(profile.email, existing.id).first();
-    const email = taken ? existing.email : profile.email;
-    await db
-      .prepare("UPDATE users SET email = ?, name = ? WHERE id = ? AND (email IS NOT ? OR name IS NOT ?)")
-      .bind(email, profile.name, existing.id, email, profile.name)
-      .run();
-    return { id: existing.id, email, name: profile.name };
-  }
-  if (await db.prepare("SELECT 1 FROM users WHERE email = ?").bind(profile.email).first()) return null;
+/** The account with this email, or a new one with its first workspace. Callers must have proved the right to it. */
+export async function findOrCreateUser(db: D1Database, profile: { id?: string; email: string; name: string }): Promise<User> {
+  const existing = await db.prepare("SELECT id, email, name FROM users WHERE email = ?").bind(profile.email).first<User>();
+  if (existing) return existing;
   const now = Date.now();
-  const user: User = { id: ulid(now), email: profile.email, name: profile.name };
+  const user: User = { id: profile.id ?? ulid(now), email: profile.email, name: profile.name };
   const workspaceId = ulid(now);
   await db.batch([
-    db.prepare("INSERT INTO users (id, email, name, google_sub, created_at) VALUES (?, ?, ?, ?, ?)").bind(user.id, user.email, user.name, profile.sub, now),
+    db.prepare("INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)").bind(user.id, user.email, user.name, now),
     db.prepare("INSERT INTO workspaces (id, name, owner_id, created_at) VALUES (?, ?, ?, ?)").bind(workspaceId, "My second brain", user.id, now),
     db.prepare("INSERT INTO memberships (user_id, workspace_id, role, created_at) VALUES (?, ?, 'owner', ?)").bind(user.id, workspaceId, now),
   ]);

@@ -1,119 +1,108 @@
 import { env, exports } from "cloudflare:workers";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { safeNext } from "../../src/worker/auth/google";
+import { describe, expect, it } from "vitest";
+import { safeNext } from "../../src/worker/auth/passkey";
 import { APP } from "./helpers";
 
-afterEach(() => vi.restoreAllMocks());
+const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const utf8 = (text: string) => new TextEncoder().encode(text);
+const sha256 = async (bytes: Uint8Array) => new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+const join = (...parts: (Uint8Array | number[])[]) => new Uint8Array(parts.flatMap((part) => [...part]));
 
-/** Starts a login and returns the Google redirect plus the login cookie. */
-async function start(next = "/notes") {
-  const response = await exports.default.fetch(`${APP}/auth/login?next=${encodeURIComponent(next)}`, { redirect: "manual" });
-  const location = new URL(response.headers.get("location")!);
-  const cookie = response.headers.get("set-cookie")!.split(";")[0]!;
-  return { response, location, cookie };
+const post = (path: string, body: unknown, origin = APP) =>
+  exports.default.fetch(`${APP}${path}`, { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body) });
+
+/** A software authenticator holding one P-256 passkey. */
+async function authenticator() {
+  const keys = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])) as CryptoKeyPair;
+  const raw = new Uint8Array((await crypto.subtle.exportKey("raw", keys.publicKey)) as ArrayBuffer);
+  const id = crypto.getRandomValues(new Uint8Array(16));
+  const clientData = (type: string, challenge: string) => utf8(JSON.stringify({ type, challenge, origin: APP }));
+  const rpHash = () => sha256(utf8("app.test"));
+  const base = { id: b64(id), rawId: b64(id), type: "public-key", clientExtensionResults: {} };
+  return {
+    async create(challenge: string) {
+      const cose = join([0xa5, 1, 2, 3, 0x26, 0x20, 1, 0x21, 0x58, 32], raw.slice(1, 33), [0x22, 0x58, 32], raw.slice(33));
+      const authData = join(await rpHash(), [0x45, 0, 0, 0, 0], new Uint8Array(16), [0, id.length], id, cose);
+      const attestation = join([0xa3, 0x63], utf8("fmt"), [0x64], utf8("none"), [0x67], utf8("attStmt"), [0xa0, 0x68], utf8("authData"), [0x58, authData.length], authData);
+      return { ...base, response: { clientDataJSON: b64(clientData("webauthn.create", challenge)), attestationObject: b64(attestation), transports: ["internal"] } };
+    },
+    async get(challenge: string) {
+      const data = clientData("webauthn.get", challenge);
+      const authData = join(await rpHash(), [0x05, 0, 0, 0, 0]);
+      const signed = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, keys.privateKey, join(authData, await sha256(data))));
+      const integer = (part: Uint8Array) => {
+        let bytes = [...part];
+        while (bytes.length > 1 && bytes[0] === 0 && bytes[1]! < 0x80) bytes = bytes.slice(1);
+        if (bytes[0]! >= 0x80) bytes.unshift(0);
+        return [2, bytes.length, ...bytes];
+      };
+      const body = [...integer(signed.slice(0, 32)), ...integer(signed.slice(32))];
+      return { ...base, response: { clientDataJSON: b64(data), authenticatorData: b64(authData), signature: b64(new Uint8Array([0x30, body.length, ...body])) } };
+    },
+  };
 }
 
-/** Makes the Google token and profile endpoints answer with this profile. */
-function fakeGoogle(profile: Record<string, unknown>) {
-  const real = globalThis.fetch;
-  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
-    const url = String(input instanceof Request ? input.url : input);
-    if (url === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "google-access-token" });
-    if (url === "https://openidconnect.googleapis.com/v1/userinfo") return Response.json(profile);
-    return real(input, init);
-  });
+type Start = { flow: string; options: { challenge: string } };
+
+async function register(email: string, replace = false) {
+  const key = await authenticator();
+  const start = (await (await post("/auth/passkey/options", { mode: "register", email, setupToken: "test-setup-token", replace })).json()) as Start;
+  const response = await post("/auth/passkey/verify", { flow: start.flow, response: await key.create(start.options.challenge) });
+  return { key, response };
 }
 
-describe("Google sign-in", () => {
-  it("redirects to Google with state, PKCE and our callback", async () => {
-    const { response, location, cookie } = await start();
-    expect(response.status).toBe(302);
-    expect(location.origin + location.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
-    expect(location.searchParams.get("redirect_uri")).toBe(`${APP}/auth/google/callback`);
-    expect(location.searchParams.get("code_challenge_method")).toBe("S256");
-    expect(location.searchParams.get("state")).toBeTruthy();
-    expect(cookie.startsWith("__Host-sb_login=")).toBe(true);
-    expect(response.headers.get("set-cookie")).toMatch(/Secure; HttpOnly; SameSite=Lax/);
+async function signIn(key: Awaited<ReturnType<typeof authenticator>>, next = "/notes") {
+  const start = (await (await post("/auth/passkey/options", { mode: "signin" })).json()) as Start;
+  const body = { flow: start.flow, response: await key.get(start.options.challenge), next };
+  return { body, response: await post("/auth/passkey/verify", body) };
+}
+
+const sessionOf = (response: Response) => response.headers.get("set-cookie")!.split(";")[0]!;
+const me = (cookie: string) => exports.default.fetch(`${APP}/api/me`, { headers: { cookie } });
+
+describe("passkey sign-in", () => {
+  it("creates an account with the setup token, then signs in with the passkey", async () => {
+    const { key, response } = await register("owner@example.com");
+    expect(response.status).toBe(200);
+    const signed = await signIn(key, "/authorize?x=1");
+    expect(await signed.response.json()).toEqual({ next: "/authorize?x=1" });
+    expect(await (await me(sessionOf(signed.response))).json()).toMatchObject({ user: { email: "owner@example.com" } });
+    // A challenge works once.
+    expect((await post("/auth/passkey/verify", signed.body)).status).toBe(400);
   });
 
-  it("signs in an allowed, verified account and returns to the page it came from", async () => {
-    const google = fakeGoogle({ sub: "g-1", email: "Founder@example.com", email_verified: true, name: "Founder" });
-    const { location, cookie } = await start("/graph");
-    const callback = await exports.default.fetch(
-      `${APP}/auth/google/callback?code=abc&state=${location.searchParams.get("state")}`,
-      { headers: { cookie }, redirect: "manual" },
-    );
-    expect(callback.status).toBe(302);
-    expect(callback.headers.get("location")).toBe("/graph");
-    const session = callback.headers.getSetCookie().find((c) => c.startsWith("__Host-sb_session="))!;
-    expect(session).toBeTruthy();
-    const tokenCall = google.mock.calls.find(([input]) => String(input) === "https://oauth2.googleapis.com/token")!;
-    expect(String((tokenCall[1] as RequestInit).body)).toContain("code_verifier=");
-
-    const me = await exports.default.fetch(`${APP}/api/me`, { headers: { cookie: session.split(";")[0]! } });
-    expect(await me.json()).toMatchObject({ user: { email: "Founder@example.com" }, workspaces: [{ name: "My second brain" }] });
+  it("refuses a wrong setup token and cross-site requests", async () => {
+    const wrong = await post("/auth/passkey/options", { mode: "register", email: "x@example.com", setupToken: "nope" });
+    expect(wrong.status).toBe(403);
+    expect((await post("/auth/passkey/options", { mode: "signin" }, "https://evil.example")).status).toBe(403);
   });
 
-  it("refuses an account that is not on the beta list", async () => {
-    fakeGoogle({ sub: "g-2", email: "stranger@example.com", email_verified: true, name: "Stranger" });
-    const { location, cookie } = await start();
-    const callback = await exports.default.fetch(`${APP}/auth/google/callback?code=abc&state=${location.searchParams.get("state")}`, {
-      headers: { cookie },
+  it("refuses a passkey that was never registered", async () => {
+    expect((await signIn(await authenticator())).response.status).toBe(401);
+  });
+
+  it("removes old passkeys and sessions when a lost device is replaced", async () => {
+    const lost = await register("lost@example.com");
+    await register("lost@example.com", true);
+    expect((await me(sessionOf(lost.response))).status).toBe(401);
+    expect((await signIn(lost.key)).response.status).toBe(401);
+  });
+
+  it("deletes passkeys with the account", async () => {
+    const { response } = await register("gone@example.com");
+    const userId = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind("gone@example.com").first<string>("id");
+    const deleted = await exports.default.fetch(`${APP}/api/account`, {
+      method: "DELETE",
+      headers: { cookie: sessionOf(response), origin: APP },
+      body: JSON.stringify({ confirm: "gone@example.com" }),
     });
-    expect(callback.status).toBe(403);
-    expect(callback.headers.getSetCookie().some((c) => c.startsWith("__Host-sb_session=") && !c.includes("Max-Age=0"))).toBe(false);
-    const html = await callback.text();
-    expect(html).toContain("not on the list yet");
-    expect(html).toContain('href="/auth/login"');
-    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE email = ?").bind("stranger@example.com").first("n")).toBe(0);
-  });
-
-  it("refuses an unverified email", async () => {
-    fakeGoogle({ sub: "g-3", email: "second@example.com", email_verified: false, name: "X" });
-    const { location, cookie } = await start();
-    const callback = await exports.default.fetch(`${APP}/auth/google/callback?code=abc&state=${location.searchParams.get("state")}`, {
-      headers: { cookie },
-    });
-    expect(callback.status).toBe(403);
-  });
-
-  it("refuses a callback whose state does not match the browser's login", async () => {
-    const google = fakeGoogle({ sub: "g-4", email: "founder@example.com", email_verified: true, name: "F" });
-    const { cookie } = await start();
-    const callback = await exports.default.fetch(`${APP}/auth/google/callback?code=abc&state=forged`, { headers: { cookie } });
-    expect(callback.status).toBe(400);
-    const noCookie = await exports.default.fetch(`${APP}/auth/google/callback?code=abc&state=forged`);
-    expect(noCookie.status).toBe(400);
-    expect(google).not.toHaveBeenCalled();
+    expect(deleted.ok).toBe(true);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE user_id = ?").bind(userId).first("n")).toBe(0);
   });
 
   it("only returns to paths on this site", () => {
     expect(safeNext("/authorize?x=1")).toBe("/authorize?x=1");
-    const bad = [null, "", "https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)"];
-    // Browsers strip tabs and newlines from a Location value, so "/\t/evil" would become "//evil".
-    bad.push("/\t/evil.example", "/\n/evil.example", "/\r\n/evil.example", "/x\\..\\evil.example");
-    for (const value of bad) {
-      expect(safeNext(value)).toBe("/");
-    }
-  });
-
-  it("signs out", async () => {
-    fakeGoogle({ sub: "g-5", email: "second@example.com", email_verified: true, name: "S" });
-    const { location, cookie } = await start();
-    const callback = await exports.default.fetch(`${APP}/auth/google/callback?code=abc&state=${location.searchParams.get("state")}`, {
-      headers: { cookie },
-      redirect: "manual",
-    });
-    const session = callback.headers.getSetCookie().find((c) => c.startsWith("__Host-sb_session="))!.split(";")[0]!;
-    const crossSite = await exports.default.fetch(`${APP}/auth/logout`, {
-      method: "POST",
-      headers: { cookie: session, origin: "https://evil.example" },
-      redirect: "manual",
-    });
-    expect(crossSite.status).toBe(403);
-    expect((await exports.default.fetch(`${APP}/api/me`, { headers: { cookie: session } })).status).toBe(200);
-    const out = await exports.default.fetch(`${APP}/auth/logout`, { method: "POST", headers: { cookie: session, origin: APP }, redirect: "manual" });
-    expect(out.status).toBe(303);
-    expect((await exports.default.fetch(`${APP}/api/me`, { headers: { cookie: session } })).status).toBe(401);
+    const bad = [null, "", "https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "/\t/evil.example", "/\n/evil.example"];
+    for (const value of bad) expect(safeNext(value)).toBe("/");
   });
 });

@@ -45,7 +45,7 @@ export function connectGuides(url: string): Guide[] {
         { text: "Open Claude and go to Settings, then Connectors. In some versions this is under Customize, then Connectors." },
         { text: "Choose Add custom connector. If Claude asks for a type, choose Web." },
         { text: "Give it the name Second Brain and paste this address as the server URL. Leave the OAuth fields empty.", code: url, codeLabel: "Server URL" },
-        { text: "Choose Add, then Connect. A Second Brain window opens: sign in with Google if asked, pick the workspace, keep \"Create and edit notes\" ticked, and choose Connect." },
+        { text: "Choose Add, then Connect. A Second Brain window opens: sign in with your passkey if asked, pick the workspace, keep \"Create and edit notes\" ticked, and choose Connect." },
         { text: "In a chat, open the tools menu (the + or sliders button) and make sure Second Brain is switched on." },
       ],
       memory: [

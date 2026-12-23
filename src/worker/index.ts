@@ -1,8 +1,8 @@
 import { handleApi } from "./api/routes";
 import { readCookie, hostCookie, SESSION_COOKIE } from "./auth/cookies";
-import { CALLBACK_PATH, finishLogin, startLogin } from "./auth/google";
 import { handleAuthorize, servers } from "./auth/oauth";
-import { webPrincipal } from "./auth/principal";
+import { handlePasskey, safeNext } from "./auth/passkey";
+import { sessionUser, webPrincipal } from "./auth/principal";
 import { hosts } from "./config";
 import { deleteSession, signupOpen } from "./control/accounts";
 import { eraseDeletedWorkspaces } from "./control/workspaceDeletion";
@@ -55,8 +55,11 @@ async function handleApp(request: Request, env: Env, ctx: ExecutionContext): Pro
   if (path.startsWith("/oauth/") || path.startsWith("/.well-known/")) {
     return servers(env).authorization.fetch(request, env, ctx);
   }
-  if (path === "/auth/login" && request.method === "GET") return startLogin(request, env);
-  if (path === CALLBACK_PATH && request.method === "GET") return finishLogin(request, env);
+  // Signed out, this falls through to the web app, which shows the passkey screen.
+  if (path === "/auth/login" && request.method === "GET" && (await sessionUser(request, env))) {
+    return new Response(null, { status: 303, headers: { location: safeNext(url.searchParams.get("next")) } });
+  }
+  if (path.startsWith("/auth/passkey/") && request.method === "POST") return handlePasskey(request, env);
   if (path === GRANOLA_CALLBACK_PATH && request.method === "GET") return finishGranolaConnect(request, env);
   if (path === "/auth/logout" && request.method === "POST") {
     if (request.headers.get("origin") !== hosts(env).appOrigin) return new Response("Cross-site request refused", { status: 403 });

@@ -80,7 +80,7 @@ export function ConnectPage({ me, onSkills }: { me: Me; onSkills(): void }) {
           </li>
           <li>
             <span className="flow-num">2</span>
-            <p>The app opens a Second Brain page. Sign in with Google, choose a workspace, and choose whether the app may create and edit notes.</p>
+            <p>The app opens a Second Brain page. Sign in with your passkey, choose a workspace, and choose whether the app may create and edit notes.</p>
           </li>
           <li>
             <span className="flow-num">3</span>

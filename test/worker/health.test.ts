@@ -33,7 +33,7 @@ it("asks browsers to use HTTPS on every host", async () => {
 });
 
 it("gives sign-in error pages the app's security headers", async () => {
-  const response = await exports.default.fetch("https://app.test/auth/google/callback?code=abc&state=forged");
+  const response = await exports.default.fetch("https://app.test/sources/granola/callback?code=abc&state=forged");
   expect(response.headers.get("content-type")).toContain("text/html");
   expect(response.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
   expect(response.headers.get("x-content-type-options")).toBe("nosniff");

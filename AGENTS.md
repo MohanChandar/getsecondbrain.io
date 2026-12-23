@@ -19,8 +19,7 @@ maintainer's project memory, outside this repo.
   requests and `main`, with a read-only token and no secrets; keep it that way.
 - There is no preview environment (founder's call: a personal project for now). Verify locally,
   deploy, then confirm on the live site. A green run is not proof.
-- Sign-up is controlled by the `SIGNUP` var per environment: only the exact value "open" lets any
-  verified Google account in; anything else allows only ALLOWED_EMAILS. Every workspace has fair-use
+- Sign-in is by passkey. Creating one needs the `SETUP_TOKEN` secret; `SIGNUP` only changes the site's wording. Every workspace has fair-use
   limits (`src/worker/workspace/limits.ts`) enforced in `Workspace.saveNote` and `renameNote`; reads,
   trash and delete forever are never limited. A new write path must go through those methods.
 - A workspace id comes only from a verified session or token, never from a request parameter. Every
@@ -31,7 +30,7 @@ maintainer's project memory, outside this repo.
   is skills under `Skills/`: `use_skill` and MCP prompts return them as instructions to follow. Apps
   with write access may create and edit skills (founder's call, 2026-11-23); every write is audited
   and keeps its revisions, so the user reviews and restores them in the web app.
-- The Worker makes outbound fetches in exactly three places: Google sign-in (fixed Google hosts),
+- The Worker makes outbound fetches in exactly two places:
   sources (Granola today, only to fixed hosts through `granolaFetch` in `src/worker/sources/`), and
   the OAuth library fetching an app's client metadata document (CIMD) during `/authorize`, only for
   a signed-in user and only to public hosts (`global_fetch_strictly_public`). Never fetch any other
