@@ -44,14 +44,14 @@
     "production": {
       "name": "secondbrain",
       "routes": [
-        { "pattern": "secondbrain.mohanchandar.com", "custom_domain": true },
-        { "pattern": "brain.mohanchandar.com", "custom_domain": true }
+        { "pattern": "secondbrain.mohanchandar.com", "custom_domain": true }
       ],
       "vars": {
         "SIGNUP": "invite",
         "APP_ORIGIN": "https://secondbrain.mohanchandar.com",
         "MCP_RESOURCE": "https://secondbrain.mohanchandar.com/mcp",
-        "SITE_ORIGIN": "https://brain.mohanchandar.com",
+        // Same as APP_ORIGIN: there is no public site. The app answers first on this hostname.
+        "SITE_ORIGIN": "https://secondbrain.mohanchandar.com",
         "OPENAI_APPS_CHALLENGE": ""
       },
       "durable_objects": {

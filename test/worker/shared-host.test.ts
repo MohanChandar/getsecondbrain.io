@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import worker from "../../src/worker/index";
 
 const ORIGIN = "https://one.test";
-const shared = { ...env, APP_ORIGIN: ORIGIN, MCP_RESOURCE: `${ORIGIN}/mcp` } as unknown as Env;
+const shared = { ...env, APP_ORIGIN: ORIGIN, MCP_RESOURCE: `${ORIGIN}/mcp`, SITE_ORIGIN: ORIGIN } as unknown as Env;
 const get = (path: string, init?: RequestInit) =>
   worker.fetch!(new Request(`${ORIGIN}${path}`, init) as Request<unknown, IncomingRequestCfProperties>, shared, createExecutionContext());
 
@@ -14,6 +14,12 @@ describe("app and MCP on one hostname", () => {
     expect(mcp.headers.get("www-authenticate")).toContain(`${ORIGIN}/.well-known/oauth-protected-resource/mcp`);
     expect(await (await get("/.well-known/oauth-protected-resource/mcp")).json()).toMatchObject({ resource: `${ORIGIN}/mcp` });
     expect(await (await get("/.well-known/oauth-authorization-server")).json()).toMatchObject({ issuer: ORIGIN });
+  });
+
+  it("serves no public landing page", async () => {
+    const home = await get("/");
+    expect(home.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(await home.text()).toContain('id="root"');
   });
 
   it("still serves the app", async () => {
