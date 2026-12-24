@@ -42,15 +42,15 @@
   //   SOURCES_KEY (32 random bytes, base64: `openssl rand -base64 32`)
   "env": {
     "production": {
-      "name": "getsecondbrain-production",
+      "name": "secondbrain",
       "routes": [
-        { "pattern": "app.mohanchandar.com", "custom_domain": true },
+        { "pattern": "secondbrain.mohanchandar.com", "custom_domain": true },
         { "pattern": "mcp.mohanchandar.com", "custom_domain": true },
         { "pattern": "brain.mohanchandar.com", "custom_domain": true }
       ],
       "vars": {
         "SIGNUP": "invite",
-        "APP_ORIGIN": "https://app.mohanchandar.com",
+        "APP_ORIGIN": "https://secondbrain.mohanchandar.com",
         "MCP_RESOURCE": "https://mcp.mohanchandar.com/mcp",
         "SITE_ORIGIN": "https://brain.mohanchandar.com",
         "OPENAI_APPS_CHALLENGE": ""
