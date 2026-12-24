@@ -5,8 +5,7 @@ Second Brain stores people's private notes, so security reports get priority.
 ## Reporting a vulnerability
 
 Please do not open a public issue. Report it privately through
-[GitHub's private vulnerability reporting](https://github.com/bhushan/getsecondbrain.io/security/advisories/new)
-or by email to hello@getsecondbrain.io.
+[GitHub's private vulnerability reporting](https://github.com/MohanChandar/getsecondbrain.io/security/advisories/new).
 
 Include what you found, the steps to reproduce it, and the impact you expect. You will get a reply
 within a few days. Please give us a reasonable time to fix the issue before disclosing it.

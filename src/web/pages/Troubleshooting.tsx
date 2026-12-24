@@ -12,7 +12,7 @@ export function Troubleshooting({ url }: { url: string }) {
     },
     {
       question: "\"This account is not on the list yet\"",
-      answer: <>Sign-up is by invitation right now. Sign in with a passkey that has access, or ask for an invitation at hello@getsecondbrain.io.</>,
+      answer: <>Sign-up is by invitation right now. Sign in with a passkey that has access.</>,
     },
     {
       question: "The sign-in window closed or showed \"This sign-in link expired\"",

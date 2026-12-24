@@ -14,7 +14,6 @@ import { connectGuides } from "../../web/connectGuides";
 export const SOURCE_URL = "https://github.com/MohanChandar/getsecondbrain.io";
 const LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
 
-export const CONTACT = "hello@getsecondbrain.io";
 const EFFECTIVE = "22 November 2026";
 
 export const SITE_CSP = [
@@ -130,7 +129,7 @@ const footer = (appOrigin: string) => `<footer class="footer"><div class="wrap">
 <div class="foot-cols">
 <div><h2>Product</h2><ul>${navLinks()}</ul></div>
 <div><h2>Legal</h2><ul><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of service</a></li></ul></div>
-<div><h2>Contact</h2><ul><li><a href="mailto:${CONTACT}">${CONTACT}</a></li><li><a href="${appOrigin}/">Sign in</a></li><li><a href="${SOURCE_URL}">Source code on GitHub</a></li></ul></div>
+<div><h2>Links</h2><ul><li><a href="${appOrigin}/">Sign in</a></li><li><a href="${SOURCE_URL}">Source code on GitHub</a></li></ul></div>
 </div>
 <p class="copyright"><span>© 2026 Second Brain. Beta.</span><span class="signature">Crafted with love <svg class="heart" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></span></p>
 </div></footer>`;
@@ -169,7 +168,7 @@ export const faq = (open: boolean): [string, string][] => [
   ["Who can read my notes?", "You, and the apps you connect to that workspace. Notes are encrypted at rest and in transit, but not end to end, because Second Brain has to read them to search and to answer your apps. Your notes are never used to train AI models."],
   open
     ? ["How do I start?", `Create a passkey with the setup token. You get your own empty workspace; connect an AI app or import an Obsidian vault. Each workspace has fair-use limits: up to ${DEFAULT_LIMITS.notes.toLocaleString("en-US")} notes and ${DEFAULT_LIMITS.writesPerDay.toLocaleString("en-US")} saves a day. You can delete your account at any time in Settings.`]
-    : ["How do I get access?", `Second Brain is in private beta and access is by invitation. Write to <a href="mailto:${CONTACT}">${CONTACT}</a> to ask for a place.`],
+    : ["How do I get access?", `Second Brain is in private beta and access is by invitation.`],
 ];
 
 /** Text without markup, for structured data and llms.txt. Strips tags until none are left, then any stray angle bracket. */
@@ -197,7 +196,6 @@ function landingStructuredData(origins: Origins) {
         name: "Second Brain",
         url: home,
         logo: `${origins.site}/logo-512.png`,
-        email: CONTACT,
         sameAs: [SOURCE_URL],
       },
       { "@type": "WebSite", "@id": `${home}#website`, name: "Second Brain", url: home, publisher: { "@id": `${home}#organization` } },
@@ -506,7 +504,7 @@ ${sectionHead("Security", "You stay in charge", "Apps get exactly the access you
 </div></section>
 
 <section id="faq" class="section faq"><div class="wrap">
-${sectionHead("FAQ", "Questions", "If yours is not here, write to us.")}
+${sectionHead("FAQ", "Questions", "Common questions about how it works.")}
 <div class="faq-list">${faq(origins.open).map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 </div></section>
 
@@ -519,7 +517,7 @@ ${
         ? `<p class="intro">Sign in and try it with your own notes. It takes a minute.</p>
 <div class="actions"><a class="button primary" href="${app}">Sign in with a passkey</a><a class="button ghost" href="#how">See how it works</a></div>`
         : `<p class="intro">Second Brain is in private beta, by invitation.</p>
-<div class="actions"><a class="button primary" href="${app}">Open Second Brain</a><a class="button ghost" href="mailto:${CONTACT}">Ask for an invite</a></div>`
+<div class="actions"><a class="button primary" href="${app}">Open Second Brain</a></div>`
     }
 </div>
 </div></section>
@@ -565,7 +563,7 @@ export function privacyPage(origins: Origins): string {
     "/privacy",
     "Privacy policy",
     "What Second Brain collects, why, and the choices you have.",
-    `<p>Second Brain is a hosted notes service. This policy explains what we collect, how we use it, and what you can do about it. Questions go to <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
+    `<p>Second Brain is a hosted notes service. This policy explains what we collect, how we use it, and what you can do about it.</p>
 
 <h2>What we collect</h2>
 <ul>
@@ -592,7 +590,7 @@ export function privacyPage(origins: Origins): string {
 <p>Your notes stay until you delete them. Notes you move to the trash can be restored until you delete them forever, which erases the note and its earlier versions. If you delete a workspace, you can restore it for 30 days; after that its notes are erased. When you delete your account in Settings, your notes, workspaces, connected apps and account details are erased at once; copies in our provider's recovery backups expire within 30 days.</p>
 
 <h2>Your choices</h2>
-<p>You can edit or remove your notes, disconnect apps, and delete your account in Settings. To ask for a copy of your data, write to <a href="mailto:${CONTACT}">${CONTACT}</a>. Depending on where you live, you may have further rights under laws such as the GDPR; we will honour them.</p>
+<p>You can edit or remove your notes, disconnect apps, and delete your account in Settings. Depending on where you live, you may have further rights under laws such as the GDPR; we will honour them.</p>
 
 <h2>Children</h2>
 <p>Second Brain is not meant for children under 16, and we do not knowingly collect their data.</p>
@@ -609,7 +607,7 @@ export function termsPage(origins: Origins): string {
     "/terms",
     "Terms of service",
     "The rules for using Second Brain.",
-    `<p>These terms apply when you use Second Brain at <a href="${appOrigin}/">${new URL(appOrigin).host}</a> and through its MCP connector. By using it you agree to them. Questions go to <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
+    `<p>These terms apply when you use Second Brain at <a href="${appOrigin}/">${new URL(appOrigin).host}</a> and through its MCP connector. By using it you agree to them.</p>
 
 <h2>The beta</h2>
 <p>Second Brain is in beta. Features may change, and the service may sometimes be unavailable. Keep your own copy of anything you cannot afford to lose.</p>
