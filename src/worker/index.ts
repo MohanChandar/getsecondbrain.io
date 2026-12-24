@@ -128,11 +128,15 @@ async function handleMcpHost(request: Request, env: Env, ctx: ExecutionContext):
   return servers(env).resource.fetch(request, env, ctx);
 }
 
+/** Paths that belong to the MCP endpoint when it shares a hostname with the app. */
+const isMcpPath = (path: string, mcpPath: string) =>
+  path === mcpPath || path.startsWith("/.well-known/oauth-protected-resource") || path === "/.well-known/openai-apps-challenge";
+
 export default {
   async fetch(request, env, ctx): Promise<Response> {
-    const { appHost, mcpHost, siteHost } = hosts(env);
-    const host = new URL(request.url).host;
-    if (host === mcpHost) return withHsts(await handleMcpHost(request, env, ctx));
+    const { appHost, mcpHost, mcpPath, siteHost } = hosts(env);
+    const { host, pathname } = new URL(request.url);
+    if (host === mcpHost && (mcpHost !== appHost || isMcpPath(pathname, mcpPath))) return withHsts(await handleMcpHost(request, env, ctx));
     if (host === appHost) return withHsts(await handleAppPages(request, env, ctx));
     if (host === siteHost) return withHsts(await handleSite(request, env));
     return new Response("Not found", { status: 404 });
