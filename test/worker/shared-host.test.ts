@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import worker from "../../src/worker/index";
 
 const ORIGIN = "https://one.test";
-const shared = { ...env, APP_ORIGIN: ORIGIN, MCP_RESOURCE: `${ORIGIN}/mcp` };
+const shared = { ...env, APP_ORIGIN: ORIGIN, MCP_RESOURCE: `${ORIGIN}/mcp` } as unknown as Env;
 const get = (path: string, init?: RequestInit) =>
   worker.fetch!(new Request(`${ORIGIN}${path}`, init) as Request<unknown, IncomingRequestCfProperties>, shared, createExecutionContext());
 
